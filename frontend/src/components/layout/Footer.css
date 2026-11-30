@@ -1,0 +1,115 @@
+.footer {
+  background-color: var(--navy-900);
+  color: var(--text-on-navy);
+  padding-top: 64px;
+  margin-top: 32px;
+}
+
+.footer__grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 40px;
+  padding-bottom: 48px;
+}
+
+.footer__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.footer__brand-name {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--bg-cream);
+}
+
+.footer__brand-name span {
+  color: var(--orange-500);
+}
+
+.footer__tagline {
+  margin-top: 14px;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: rgba(250, 247, 242, 0.72);
+  max-width: 320px;
+}
+
+.footer__pill {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(249, 115, 22, 0.16);
+  border: 1px solid rgba(249, 115, 22, 0.35);
+  color: var(--orange-400);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.footer__heading {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--bg-cream);
+  margin-bottom: 16px;
+}
+
+.footer__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer__list a,
+.footer__text-btn {
+  font-size: 0.9rem;
+  color: rgba(250, 247, 242, 0.72);
+  transition: color var(--transition-fast), transform var(--transition-fast);
+  display: inline-block;
+  text-align: left;
+}
+
+.footer__list a:hover,
+.footer__text-btn:hover {
+  color: var(--orange-400);
+  transform: translateX(3px);
+}
+
+.footer__bottom {
+  border-top: 1px solid rgba(250, 247, 242, 0.12);
+  padding: 20px 0;
+}
+
+.footer__bottom-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 0.84rem;
+  color: rgba(250, 247, 242, 0.62);
+}
+
+.footer__made {
+  color: var(--orange-400);
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .footer__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .footer__grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .footer__bottom-inner {
+    flex-direction: column;
+    text-align: center;
+  }
+}

@@ -1,0 +1,37 @@
+.bl-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.bl-badge--orange {
+  background-color: var(--orange-100);
+  color: var(--orange-600);
+}
+
+.bl-badge--solid-orange {
+  background-color: var(--orange-500);
+  color: var(--surface-white);
+}
+
+.bl-badge--navy {
+  background-color: var(--navy-900);
+  color: var(--bg-cream);
+}
+
+.bl-badge--navy-soft {
+  background-color: var(--navy-100);
+  color: var(--navy-800);
+}
+
+.bl-badge--cream {
+  background-color: var(--bg-cream-soft);
+  color: var(--navy-800);
+  border: 1px solid var(--border-light);
+}
