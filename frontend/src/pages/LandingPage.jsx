@@ -1,25 +1,58 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import HeroSection from '../components/landing/HeroSection';
 import FeaturedBooks from '../components/landing/FeaturedBooks';
 import CategoriesSection from '../components/landing/CategoriesSection';
 import HowItWorks from '../components/landing/HowItWorks';
-import { FEATURED_BOOKS } from '../data/mockBooks';
+import { fetchBooks } from '../services/bookService';
+import { useAuth } from '../context/AuthContext';
 import './LandingPage.css';
 
 function LandingPage({ onNavigate }) {
+  const { user, isAuthenticated } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
+  const [appliedSearch, setAppliedSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
-  const [toastMessage, setToastMessage] = useState('');
+  const [books, setBooks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  const showToast = (message) => {
-    setToastMessage(message);
-    window.clearTimeout(window.__bookloopToastTimer);
-    window.__bookloopToastTimer = window.setTimeout(() => {
-      setToastMessage('');
-    }, 3600);
-  };
+  // Debounce live typing so homepage search queries MongoDB cleanly without
+  // firing a request on every single keystroke.
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    if (trimmed === appliedSearch) {
+      return undefined;
+    }
+    const timer = window.setTimeout(() => {
+      setAppliedSearch(trimmed);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery, appliedSearch]);
+
+  const loadFeaturedBooks = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await fetchBooks({
+        q: appliedSearch,
+        category: activeCategory,
+        availableOnly: false,
+      });
+      const fetched = Array.isArray(data?.books) ? data.books : [];
+      setBooks(fetched);
+    } catch (err) {
+      setBooks([]);
+      setError(err.message || 'Unable to load books from the server.');
+    } finally {
+      setLoading(false);
+    }
+  }, [appliedSearch, activeCategory]);
+
+  useEffect(() => {
+    loadFeaturedBooks();
+  }, [loadFeaturedBooks]);
 
   const scrollToBrowse = () => {
     const section = document.getElementById('browse-books');
@@ -28,59 +61,48 @@ function LandingPage({ onNavigate }) {
     }
   };
 
+  const handleSearchSubmit = () => {
+    setAppliedSearch(searchQuery.trim());
+    scrollToBrowse();
+  };
+
   const handleTagClick = (tag) => {
     setActiveCategory('All');
     setSearchQuery(tag);
+    setAppliedSearch(tag);
     scrollToBrowse();
   };
 
   const handleCategoryFromGrid = (categoryShortName) => {
-    if (categoryShortName === 'Exam Prep') {
-      setActiveCategory('All');
-      setSearchQuery('');
-      showToast('Showing all featured books — Exam Prep shelf coming with full catalog!');
-    } else {
-      setActiveCategory(categoryShortName);
-      setSearchQuery('');
-    }
+    setActiveCategory(categoryShortName);
+    setSearchQuery('');
+    setAppliedSearch('');
     scrollToBrowse();
   };
 
   const handleResetFilters = () => {
     setSearchQuery('');
+    setAppliedSearch('');
     setActiveCategory('All');
   };
 
   const handleAuthAction = (mode) => {
     if (onNavigate) {
       onNavigate(mode === 'login' ? '/login' : '/register');
-      return;
-    }
-    if (mode === 'login') {
-      showToast('Student Login view is ready to be connected in the next step.');
-    } else {
-      showToast('Student Registration view is ready to be connected in the next step.');
     }
   };
 
-  const handleRequestBook = (book) => {
-    showToast(`Book selected: "${book.title}" (${book.courseCode}). Request flow coming next!`);
+  const handleBrowseAll = () => {
+    if (onNavigate) {
+      onNavigate('/books');
+    }
   };
 
-  const filteredBooks = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    return FEATURED_BOOKS.filter((book) => {
-      const matchesCategory =
-        activeCategory === 'All' || book.category === activeCategory;
-      const matchesQuery =
-        !query ||
-        book.title.toLowerCase().includes(query) ||
-        book.author.toLowerCase().includes(query) ||
-        book.courseCode.toLowerCase().includes(query) ||
-        book.category.toLowerCase().includes(query);
-      return matchesCategory && matchesQuery;
-    });
-  }, [searchQuery, activeCategory]);
+  const handleListBook = () => {
+    if (onNavigate) {
+      onNavigate(isAuthenticated ? '/books/new' : '/login');
+    }
+  };
 
   return (
     <div className="landing-page">
@@ -90,18 +112,25 @@ function LandingPage({ onNavigate }) {
         <HeroSection
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
-          onSearchSubmit={scrollToBrowse}
+          onSearchSubmit={handleSearchSubmit}
           onTagClick={handleTagClick}
         />
 
         <FeaturedBooks
-          books={filteredBooks}
+          books={books}
+          loading={loading}
+          error={error}
           activeCategory={activeCategory}
           onSelectCategory={setActiveCategory}
-          searchQuery={searchQuery}
+          searchQuery={appliedSearch}
           onResetFilters={handleResetFilters}
-          onRequestBook={handleRequestBook}
-          onBrowseAll={onNavigate ? () => onNavigate('/books') : undefined}
+          onRetry={loadFeaturedBooks}
+          onViewDetails={(selected) =>
+            onNavigate && onNavigate(`/books/${selected.id}`)
+          }
+          onBrowseAll={handleBrowseAll}
+          onListBook={handleListBook}
+          currentUserId={user?.id}
         />
 
         <CategoriesSection onSelectCategory={handleCategoryFromGrid} />
@@ -110,21 +139,6 @@ function LandingPage({ onNavigate }) {
       </main>
 
       <Footer onActionClick={handleAuthAction} onNavigate={onNavigate} />
-
-      {toastMessage && (
-        <div className="bl-toast" role="status" aria-live="polite">
-          <span className="bl-toast__dot" aria-hidden="true" />
-          <span>{toastMessage}</span>
-          <button
-            type="button"
-            className="bl-toast__close"
-            aria-label="Dismiss notification"
-            onClick={() => setToastMessage('')}
-          >
-            ×
-          </button>
-        </div>
-      )}
     </div>
   );
 }

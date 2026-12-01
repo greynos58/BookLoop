@@ -1,7 +1,10 @@
 import React from 'react';
 import Badge from './Badge';
 import Button from './Button';
-import { getBookCoverPalette } from '../../constants/bookOptions';
+import {
+  getBookCoverPalette,
+  getBookStatusMeta,
+} from '../../constants/bookOptions';
 import './BookCard.css';
 
 function BookCard({
@@ -12,6 +15,7 @@ function BookCard({
   actionLabel,
 }) {
   const palette = getBookCoverPalette(book);
+  const statusMeta = getBookStatusMeta(book?.status);
   const courseCode = book.course_code || book.courseCode || 'COURSE';
   const exchangeType = book.exchange_type || book.exchangeType || 'Exchange';
   const sellerName = book.owner?.full_name || book.sellerName || 'Student';
@@ -39,6 +43,9 @@ function BookCard({
       onViewDetails(book);
       return;
     }
+    if (!statusMeta.isAvailable) {
+      return;
+    }
     if (onRequestBook) {
       onRequestBook(book);
     }
@@ -50,14 +57,19 @@ function BookCard({
     }
   };
 
+  const isRequestMode = !onViewDetails && Boolean(onRequestBook);
   const resolvedActionLabel =
     actionLabel || (onViewDetails ? 'View Details' : 'Request Book');
 
-  const isSell = exchangeType === 'Sell' || (book.price !== null && book.price !== undefined && exchangeType !== 'Free');
+  const isSell =
+    exchangeType === 'Sell' ||
+    (book.price !== null && book.price !== undefined && exchangeType !== 'Free');
 
   return (
     <article
-      className={`book-card ${onViewDetails ? 'book-card--clickable' : ''}`}
+      className={`book-card ${onViewDetails ? 'book-card--clickable' : ''} ${
+        !statusMeta.isAvailable ? 'book-card--unavailable' : ''
+      }`}
       onClick={handleCardClick}
     >
       <div
@@ -73,7 +85,10 @@ function BookCard({
         />
         <div className="book-card__cover-top">
           <span className="book-card__course-chip">{courseCode}</span>
-          <Badge tone="solid-orange">{exchangeType}</Badge>
+          <Badge tone={statusMeta.tone} className="book-card__status-badge">
+            <span className="book-card__status-dot" aria-hidden="true" />
+            {statusMeta.label}
+          </Badge>
         </div>
 
         <div className="book-card__cover-body">
@@ -87,18 +102,23 @@ function BookCard({
 
       <div className="book-card__content">
         <div className="book-card__meta-row">
-          <Badge tone="navy-soft">{book.condition}</Badge>
+          <div className="book-card__meta-pills">
+            <Badge tone="navy-soft">{book.condition}</Badge>
+            <Badge tone="orange">{exchangeType}</Badge>
+          </div>
           {isOwner ? (
-            <Badge tone="orange">Your Listing</Badge>
+            <Badge tone="cream">Your Listing</Badge>
           ) : savingsPercent ? (
             <span className="book-card__savings">Save {savingsPercent}%</span>
           ) : (
             <span className="book-card__savings">
-              {exchangeType === 'Free'
-                ? 'Free Pickup'
-                : exchangeType === 'Exchange'
-                  ? 'Peer Swap'
-                  : 'Student Price'}
+              {!statusMeta.isAvailable
+                ? 'Unavailable'
+                : exchangeType === 'Free'
+                  ? 'Free Pickup'
+                  : exchangeType === 'Exchange'
+                    ? 'Peer Swap'
+                    : 'Student Price'}
             </span>
           )}
         </div>
@@ -160,9 +180,15 @@ function BookCard({
             )}
           </div>
 
-          <Button variant="navy" size="sm" onClick={handleAction}>
-            {resolvedActionLabel}
-          </Button>
+          {(!isRequestMode || statusMeta.isAvailable) && (
+            <Button
+              variant={statusMeta.isAvailable ? 'navy' : 'outline'}
+              size="sm"
+              onClick={handleAction}
+            >
+              {resolvedActionLabel}
+            </Button>
+          )}
         </div>
       </div>
     </article>

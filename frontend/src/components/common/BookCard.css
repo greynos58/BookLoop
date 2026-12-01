@@ -22,6 +22,29 @@
   cursor: pointer;
 }
 
+.book-card--unavailable .book-card__cover {
+  opacity: 0.88;
+}
+
+.book-card__status-badge {
+  box-shadow: 0 2px 8px rgba(15, 30, 54, 0.18);
+}
+
+.book-card__status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+.book-card__meta-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 .book-card__cover {
   position: relative;
   padding: 20px 20px 22px 26px;

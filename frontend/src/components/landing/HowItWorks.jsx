@@ -1,5 +1,5 @@
 import React from 'react';
-import { HOW_IT_WORKS_STEPS } from '../../data/mockBooks';
+import { HOW_IT_WORKS_STEPS } from '../../constants/landingContent';
 import Button from '../common/Button';
 import './HowItWorks.css';
 

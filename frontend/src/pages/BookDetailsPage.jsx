@@ -3,7 +3,10 @@ import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import Badge from '../components/common/Badge';
 import Button from '../components/common/Button';
-import { getBookCoverPalette } from '../constants/bookOptions';
+import {
+  getBookCoverPalette,
+  getBookStatusMeta,
+} from '../constants/bookOptions';
 import { deleteBook, fetchBookById, fetchBooks } from '../services/bookService';
 import { sendExchangeRequest } from '../services/requestService';
 import { useAuth } from '../context/AuthContext';
@@ -134,7 +137,8 @@ function BookDetailsPage({ bookId, onNavigate }) {
   };
 
   const isOwner = Boolean(isAuthenticated && user?.id && book?.owner_id === user.id);
-  const isAvailable = (book?.status || 'Available') === 'Available';
+  const statusMeta = getBookStatusMeta(book?.status);
+  const isAvailable = statusMeta.isAvailable;
   const palette = getBookCoverPalette(book);
 
   const formattedDate = book?.created_at
@@ -215,7 +219,7 @@ function BookDetailsPage({ bookId, onNavigate }) {
                   <Badge tone="navy">{book.course_code}</Badge>
                   <Badge tone="orange">{book.exchange_type}</Badge>
                   <Badge tone="navy-soft">{book.condition}</Badge>
-                  {!isAvailable && <Badge tone="cream">Exchanged</Badge>}
+                  <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
                   {isOwner && <Badge tone="cream">Listed by You</Badge>}
                 </div>
 

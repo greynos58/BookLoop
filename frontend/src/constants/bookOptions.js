@@ -36,3 +36,32 @@ export function getBookCoverPalette(book) {
     }
   );
 }
+
+export function getBookStatusMeta(rawStatus) {
+  const status = typeof rawStatus === 'string' && rawStatus.trim()
+    ? rawStatus.trim()
+    : 'Available';
+  const normalized = status.toLowerCase();
+
+  if (normalized === 'available') {
+    return {
+      label: 'Available',
+      tone: 'green',
+      isAvailable: true,
+    };
+  }
+
+  if (normalized === 'reserved') {
+    return {
+      label: 'Reserved',
+      tone: 'amber',
+      isAvailable: false,
+    };
+  }
+
+  return {
+    label: status,
+    tone: 'muted',
+    isAvailable: false,
+  };
+}

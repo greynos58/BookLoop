@@ -35,3 +35,21 @@
   color: var(--navy-800);
   border: 1px solid var(--border-light);
 }
+
+.bl-badge--green {
+  background-color: #dcfce7;
+  color: #166534;
+  border: 1px solid rgba(22, 101, 52, 0.16);
+}
+
+.bl-badge--amber {
+  background-color: #fef3c7;
+  color: #b45309;
+  border: 1px solid rgba(180, 83, 9, 0.18);
+}
+
+.bl-badge--muted {
+  background-color: #fee2e2;
+  color: #991b1b;
+  border: 1px solid rgba(153, 27, 27, 0.18);
+}

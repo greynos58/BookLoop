@@ -1,5 +1,5 @@
 import React from 'react';
-import { CATEGORIES } from '../../data/mockBooks';
+import { LANDING_CATEGORIES } from '../../constants/landingContent';
 import './CategoriesSection.css';
 
 function CategoryIcon({ type }) {
@@ -64,7 +64,7 @@ function CategoriesSection({ onSelectCategory }) {
         </div>
 
         <div className="categories__grid">
-          {CATEGORIES.map((category) => (
+          {LANDING_CATEGORIES.map((category) => (
             <button
               key={category.id}
               type="button"
@@ -80,7 +80,7 @@ function CategoriesSection({ onSelectCategory }) {
                   <CategoryIcon type={category.icon} />
                 </span>
                 <span className="category-card__count">
-                  {category.bookCount} books
+                  {category.tag}
                 </span>
               </div>
 
